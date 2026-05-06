@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>k123俄羅斯方塊對戰</title>
+<meta name="description" content="多人即時俄羅斯方塊對戰遊戲，支援2-3人同時對戰"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="view-login" class="view active">
+  <div class="login-title">
+    <h1>⬛ k123俄羅斯方塊對戰</h1>
+    <p>多人即時俄羅斯方塊對戰</p>
+  </div>
+  <div class="login-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>年級</label>
+        <select id="sel-grade">
+          <option value="">選擇</option>
+          <option>1</option><option>2</option><option>3</option>
+          <option>4</option><option>5</option><option>6</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>班級</label>
+        <select id="sel-cls">
+          <option value="">選擇</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>座號</label>
+        <select id="sel-seat">
+          <option value="">選擇</option>
+          <!-- filled by JS -->
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-login">🎮 開啟遊戲場</button>
+    <button class="btn btn-secondary" id="btn-goto-lb">🏆 英雄榜</button>
+  </div>
+</div>
+
+<!-- ══ ROOMLIST ══ -->
+<div id="view-roomlist" class="view">
+  <div class="lobby-card room-list-card">
+    <div class="lobby-header list-header">
+      <h2>遊戲大廳</h2>
+      <button class="btn btn-primary btn-sm" id="btn-create-room">+ 建立新房間</button>
+    </div>
+    <div class="room-list-container">
+      <table class="room-table">
+        <thead>
+          <tr>
+            <th>房間ID</th>
+            <th>人數</th>
+            <th>狀態</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="room-list-body"></tbody>
+      </table>
+      <div id="room-list-empty" class="list-empty">目前沒有等待中的房間<br>請點擊右上方建立新房間</div>
+    </div>
+    <div class="lobby-actions row-actions">
+      <button class="btn btn-secondary" id="btn-roomlist-refresh">🔄 重新整理</button>
+      <button class="btn btn-danger" id="btn-roomlist-back">← 登出</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOBBY ══ -->
+<div id="view-lobby" class="view">
+  <div class="lobby-card">
+    <div class="lobby-header">
+      <h2>等待室</h2>
+      <div class="room-id" id="room-id-display">------</div>
+    </div>
+    <div class="player-slots" id="player-slots">
+      <div class="player-slot" id="slot-0"><span class="slot-num">1</span><span class="slot-name slot-empty">等待玩家...</span></div>
+      <div class="player-slot" id="slot-1"><span class="slot-num">2</span><span class="slot-name slot-empty">等待玩家...</span></div>
+      <div class="player-slot" id="slot-2"><span class="slot-num">3</span><span class="slot-name slot-empty">等待玩家...</span></div>
+    </div>
+    <div class="lobby-status pulse" id="lobby-status">等待玩家加入... (需要 2-3 人)</div>
+    <div class="lobby-actions">
+      <button class="btn btn-primary" id="btn-start" disabled>▶ 開始遊戲</button>
+      <button class="btn btn-secondary" id="btn-goto-lb2">🏆 英雄榜</button>
+      <button class="btn btn-danger" id="btn-leave">← 離開</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="view-game" class="view">
+  <div class="game-header">
+    <h2 id="game-title">⬛ k123俄羅斯方塊對戰</h2>
+    <span id="game-player-label" style="color:var(--text-dim);font-size:0.85rem;"></span>
+    <button class="btn btn-secondary" id="btn-goto-lb3" style="width:auto;padding:8px 16px;font-size:0.8rem;">🏆 英雄榜</button>
+  </div>
+  <div class="game-arena" id="game-arena">
+    <!-- panels injected by JS -->
+  </div>
+  <div style="text-align:center;color:var(--text-dim);font-size:0.78rem;margin-top:4px;">
+    ← → 移動 &nbsp;|&nbsp; ↑ 旋轉 &nbsp;|&nbsp; ↓ 加速 &nbsp;|&nbsp; Space 硬降 &nbsp;|&nbsp; C 暫存
+  </div>
+</div>
+
+<!-- ══ GAME OVER ══ -->
+<div id="view-gameover" class="view">
+  <div class="gameover-card">
+    <div class="winner-crown" id="go-crown">🏆</div>
+    <div class="winner-title">WINNER</div>
+    <div class="winner-name" id="go-winner-name">---</div>
+    <ul class="result-list" id="go-result-list"></ul>
+    <div class="gameover-actions">
+      <button class="btn btn-primary" id="btn-play-again">🔄 再玩一局</button>
+      <button class="btn btn-secondary" id="btn-goto-lb4">🏆 英雄榜</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEADERBOARD ══ -->
+<div id="view-leaderboard" class="view">
+  <div class="lb-header">
+    <h1>🏆 英雄榜</h1>
+    <p>勝場排行 · 同勝場數以敗場數少者優先</p>
+  </div>
+  <div class="lb-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>排名</th>
+          <th>玩家</th>
+          <th>勝場</th>
+          <th>敗場</th>
+          <th>勝率</th>
+        </tr>
+      </thead>
+      <tbody id="lb-tbody"></tbody>
+    </table>
+    <div id="lb-empty" class="lb-empty" style="display:none;">目前尚無紀錄 🎮</div>
+  </div>
+  <button class="btn btn-secondary" id="btn-lb-back" style="max-width:200px;">← 返回</button>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="socket.io.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
